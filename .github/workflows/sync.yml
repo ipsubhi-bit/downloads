@@ -1,0 +1,23 @@
+name: Update downloads
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: sync
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      SOURCE_TOKEN: ${{ secrets.SOURCE_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy new releases
+        run: |
+          if [ -z "$SOURCE_TOKEN" ]; then
+            echo "::notice::SOURCE_TOKEN is not set, so nothing was checked. See README."
+            exit 0
+          fi
+          python3 sync.py
