@@ -4,7 +4,7 @@ Only the files listed in apps.json are copied. Source code is never touched.
 Usage: python sync.py [--cache DIR] [app ...]     needs the GitHub CLI (gh)
 In GitHub Actions, SOURCE_TOKEN reads the app repos and GH_TOKEN writes to this one.
 """
-import argparse, fnmatch, hashlib, json, os, pathlib, shutil, subprocess, sys, tempfile
+import argparse, fnmatch, hashlib, json, os, pathlib, shutil, subprocess, sys, tempfile, time
 
 OWNER = "ipsubhi-bit"
 DEST = f"{OWNER}/downloads"
@@ -14,7 +14,8 @@ def gh(*args, source=False, check=True):
     env = dict(os.environ)
     if source and env.get("SOURCE_TOKEN"):
         env["GH_TOKEN"] = env["SOURCE_TOKEN"]
-    r = subprocess.run(["gh", *args], env=env, capture_output=True, text=True, encoding="utf-8")
+    r = subprocess.run(["gh", *args], env=env, capture_output=True, text=True, encoding="utf-8",
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if check and r.returncode:
         raise RuntimeError(r.stderr.strip())
     return r.stdout if r.returncode == 0 else None
@@ -48,9 +49,9 @@ def sync(tag, app, cache):
     if cur and not todo and cur["name"] == title:
         return print(f"{tag}: up to date ({title})")
 
-    folder = pathlib.Path(cache or tempfile.mkdtemp()) / app["repo"]
+    folder = pathlib.Path(cache) / app["repo"]
     folder.mkdir(parents=True, exist_ok=True)
-    stage = pathlib.Path(tempfile.mkdtemp())
+    stage = pathlib.Path(tempfile.mkdtemp(dir=cache))
     files = []
     for name, a in todo.items():
         gh("release", "download", src["tagName"], "-R", repo, "-p", a["name"], "-D", str(folder), "--skip-existing", source=True)
@@ -76,6 +77,9 @@ def sync(tag, app, cache):
 
 
 if __name__ == "__main__":
+    if sys.stdout is None:  # pythonw, used by the Windows task: keep a log of the last run
+        sys.stdout = sys.stderr = open(pathlib.Path(__file__).with_name("sync.log"), "w", encoding="utf-8")
+        print(time.strftime("%Y-%m-%d %H:%M"), flush=True)
     p = argparse.ArgumentParser()
     p.add_argument("--cache")
     p.add_argument("apps", nargs="*")
@@ -88,7 +92,8 @@ if __name__ == "__main__":
             print(f"::warning::{tag}: skipped, private repository and SOURCE_TOKEN is not set")
             continue
         try:
-            sync(tag, apps[tag], o.cache)
+            with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+                sync(tag, apps[tag], o.cache or tmp)
         except RuntimeError as e:
             failed = True
             print(f"{tag}: FAILED: {e}", file=sys.stderr, flush=True)
