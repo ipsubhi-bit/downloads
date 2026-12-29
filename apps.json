@@ -5,6 +5,8 @@
     "Saaj-Setup-*.exe": "Saaj-Windows-Setup.exe", "Saaj-Portable-*.exe": "Saaj-Windows-Portable.exe", "*.apk": "Saaj-Android.apk", "*.ipa": "Saaj-iPhone-unsigned.ipa"}},
   "flora": {"name": "FLORA", "repo": "flora", "files": {
     "*windows-setup.exe": "FLORA-Windows-Setup.exe", "*windows-portable.zip": "FLORA-Windows-Portable.zip", "*android-phone.apk": "FLORA-Android.apk", "*android-tv.apk": "FLORA-Android-TV.apk", "*.ipa": "FLORA-iPhone-unsigned.ipa"}},
+  "noxil": {"name": "Noxil", "repo": "noxil", "files": {
+    "*Setup*.exe": "Noxil-Windows-Setup.exe", "*.apk": "Noxil-Android.apk"}},
   "vitricsui": {"name": "VITRICSUI", "repo": "VITRICSUI", "files": {"*Setup.exe": "VITRICSUI-Windows-Setup.exe"}},
   "mail-ai": {"name": "Mail AI", "repo": "mail-ai", "files": {"*Setup*.exe": "MailAI-Windows-Setup.exe"}},
   "adshield": {"name": "AdShield", "repo": "AdShield", "files": {"AdShield.exe": "AdShield-Windows.exe"}},
