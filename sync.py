@@ -29,16 +29,21 @@ def sync(tag, app, cache):
     repo = f"{OWNER}/{app['repo']}"
     src = json.loads(gh("release", "view", "-R", repo, "--json", "tagName,assets", source=True))
     title = f"{app['name']} {src['tagName'].removeprefix('v')}"
-    wanted = {}
-    for pattern, name in app["files"].items():
-        hits = [a for a in src["assets"] if fnmatch.fnmatchcase(a["name"], pattern)]
-        if len(hits) != 1:
-            raise RuntimeError(f"{pattern!r} matches {len(hits)} files in {src['tagName']}; expected 1. Nothing changed.")
-        wanted[name] = hits[0]
-
     cur = gh("release", "view", tag, "-R", DEST, "--json", "name,assets", check=False)
     cur = json.loads(cur) if cur else None
     have = {a["name"]: a.get("digest") for a in cur["assets"]} if cur else {}
+    wanted, kept = {}, {}
+    for pattern, name in app["files"].items():
+        hits = [a for a in src["assets"] if fnmatch.fnmatchcase(a["name"], pattern)]
+        if not hits and name in have:  # not built for this version yet: keep the last one so its link still works
+            kept[name] = {"digest": have[name]}
+            continue
+        if len(hits) != 1:
+            raise RuntimeError(f"{pattern!r} matches {len(hits)} files in {src['tagName']}; expected 1. Nothing changed.")
+        wanted[name] = hits[0]
+    if not wanted:
+        raise RuntimeError(f"no matching files in {src['tagName']} yet. Nothing changed.")
+
     todo = {n: a for n, a in wanted.items() if have.get(n) != a["digest"]}
     if cur and not todo and cur["name"] == title:
         return print(f"{tag}: up to date ({title})")
@@ -58,7 +63,9 @@ def sync(tag, app, cache):
             shutil.copy2(got, stage / name)
         files.append(str(stage / name))
 
-    notes = "SHA-256 checksums\n\n" + "\n".join(f"- `{n}`: `{a['digest'].removeprefix('sha256:')}`" for n, a in wanted.items())
+    notes = "SHA-256 checksums\n\n" + "\n".join(f"- `{n}`: `{a['digest'].removeprefix('sha256:')}`" for n, a in (wanted | kept).items())
+    # software.js looks for this wording to mark the file as older
+    notes += "".join(f"\n\nNot in this version yet, older copy of `{n}` kept." for n in kept)
     if not cur:
         gh("release", "create", tag, "-R", DEST, "--title", title, "--notes", notes, "--latest=false")
     for f in files:
@@ -75,7 +82,11 @@ if __name__ == "__main__":
     o = p.parse_args()
     apps = json.loads(pathlib.Path(__file__).with_name("apps.json").read_text("utf-8"))
     failed = False
+    public_only = os.environ.get("GITHUB_ACTIONS") and not os.environ.get("SOURCE_TOKEN")
     for tag in o.apps or apps:
+        if public_only and gh("api", f"repos/{OWNER}/{apps[tag]['repo']}", check=False) is None:
+            print(f"::warning::{tag}: skipped, private repository and SOURCE_TOKEN is not set")
+            continue
         try:
             sync(tag, apps[tag], o.cache)
         except RuntimeError as e:
