@@ -7,7 +7,7 @@ In GitHub Actions, SOURCE_TOKEN reads the app repos and GH_TOKEN writes to this 
 import argparse, fnmatch, hashlib, json, os, pathlib, shutil, subprocess, sys, tempfile, time
 
 OWNER = "ipsubhi-bit"
-DEST = f"{OWNER}/downloads"
+PUBLIC, PRIVATE = f"{OWNER}/downloads", f"{OWNER}/downloads-private"  # private: only reachable after approval
 
 
 def gh(*args, source=False, check=True):
@@ -28,9 +28,10 @@ def sha256(path):
 
 def sync(tag, app, cache):
     repo = f"{OWNER}/{app['repo']}"
+    dest = PRIVATE if app.get("private") else PUBLIC
     src = json.loads(gh("release", "view", "-R", repo, "--json", "tagName,assets", source=True))
     title = f"{app['name']} {src['tagName'].removeprefix('v')}"
-    cur = gh("release", "view", tag, "-R", DEST, "--json", "name,assets", check=False)
+    cur = gh("release", "view", tag, "-R", dest, "--json", "name,assets", check=False)
     cur = json.loads(cur) if cur else None
     have = {a["name"]: a.get("digest") for a in cur["assets"]} if cur else {}
     wanted, kept = {}, {}
@@ -68,10 +69,10 @@ def sync(tag, app, cache):
     # software.js looks for this wording to mark the file as older
     notes += "".join(f"\n\nNot in this version yet, older copy of `{n}` kept." for n in kept)
     if not cur:
-        gh("release", "create", tag, "-R", DEST, "--title", title, "--notes", notes, "--latest=false")
+        gh("release", "create", tag, "-R", dest, "--title", title, "--notes", notes, "--latest=false")
     for f in files:
-        gh("release", "upload", tag, f, "-R", DEST, "--clobber")
-    gh("release", "edit", tag, "-R", DEST, "--title", title, "--notes", notes)
+        gh("release", "upload", tag, f, "-R", dest, "--clobber")
+    gh("release", "edit", tag, "-R", dest, "--title", title, "--notes", notes)
     shutil.rmtree(stage, ignore_errors=True)
     print(f"{tag}: published {title} ({len(files)} files)", flush=True)
 

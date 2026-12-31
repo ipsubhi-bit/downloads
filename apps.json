@@ -1,15 +1,15 @@
 {
-  "ekrita": {"name": "EKRITA", "repo": "ekrita", "files": {
+  "ekrita": {"private": true, "name": "EKRITA", "repo": "ekrita", "files": {
     "*Setup*.exe": "EKRITA-Windows-Setup.exe", "*.apk": "EKRITA-Android.apk", "*.ipa": "EKRITA-iPhone-unsigned.ipa"}},
   "saaj": {"name": "Saaj", "repo": "saaj", "files": {
     "Saaj-Setup-*.exe": "Saaj-Windows-Setup.exe", "Saaj-Portable-*.exe": "Saaj-Windows-Portable.exe", "*.apk": "Saaj-Android.apk", "*.ipa": "Saaj-iPhone-unsigned.ipa"}},
-  "flora": {"name": "FLORA", "repo": "flora", "files": {
+  "flora": {"private": true, "name": "FLORA", "repo": "flora", "files": {
     "*windows-setup.exe": "FLORA-Windows-Setup.exe", "*windows-portable.zip": "FLORA-Windows-Portable.zip", "*android-phone.apk": "FLORA-Android.apk", "*android-tv.apk": "FLORA-Android-TV.apk", "*.ipa": "FLORA-iPhone-unsigned.ipa"}},
-  "noxil": {"name": "Noxil", "repo": "noxil", "files": {
+  "noxil": {"private": true, "name": "Noxil", "repo": "noxil", "files": {
     "*Setup*.exe": "Noxil-Windows-Setup.exe", "*.apk": "Noxil-Android.apk"}},
-  "vitricsui": {"name": "VITRICSUI", "repo": "VITRICSUI", "files": {"*Setup.exe": "VITRICSUI-Windows-Setup.exe"}},
-  "mail-ai": {"name": "Mail AI", "repo": "mail-ai", "files": {"*Setup*.exe": "MailAI-Windows-Setup.exe"}},
-  "adshield": {"name": "AdShield", "repo": "AdShield", "files": {"AdShield.exe": "AdShield-Windows.exe"}},
-  "bulk-messenger": {"name": "Bulk Messenger", "repo": "bulk-messenger", "files": {"*.apk": "BulkMessenger-Android.apk"}},
+  "vitricsui": {"private": true, "name": "VITRICSUI", "repo": "VITRICSUI", "files": {"*Setup.exe": "VITRICSUI-Windows-Setup.exe"}},
+  "mail-ai": {"private": true, "name": "Mail AI", "repo": "mail-ai", "files": {"*Setup*.exe": "MailAI-Windows-Setup.exe"}},
+  "adshield": {"private": true, "name": "AdShield", "repo": "AdShield", "files": {"AdShield.exe": "AdShield-Windows.exe"}},
+  "bulk-messenger": {"private": true, "name": "Bulk Messenger", "repo": "bulk-messenger", "files": {"*.apk": "BulkMessenger-Android.apk"}},
   "my-journal": {"name": "MY-JOURNAL", "repo": "MY-JOURNAL-Android", "files": {"*.apk": "MY-JOURNAL-Android.apk"}}
 }
